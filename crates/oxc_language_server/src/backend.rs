@@ -629,11 +629,11 @@ impl LanguageServer for Backend {
 
         let document = self.file_system.read().await.get_document(&uri);
 
-        // remove internal the cache for the document.
-        // When the editor is requesting `textDocument/codeAction`, it will use it diagnostic cache to generate the actions.
-        // This could cause the code actions to be generated with stale diagnostics, if the cache is not cleared here.
-        // Should never happen, because `textDocument/diagnostic` should be requested beforehand.
-        // Sadly some editor (extensions) have bugs inside, so we need to make sure the cache is cleared on change.
+        // Remove the internal cache for the document.
+        // When the editor requests `textDocument/codeAction`, it may use its diagnostic cache to generate actions.
+        // This could cause code actions to be generated with stale diagnostics if the cache is not cleared here.
+        // This should never happen, because this server expects `textDocument/diagnostic` is requested beforehand.
+        // Sadly, some editors/extensions have bugs, so we need to make sure the cache is cleared on change.
         worker.remove_uri_cache(&uri).await;
 
         if self.capabilities.get().is_some_and(|cap| cap.diagnostic_mode == DiagnosticMode::Push) {
