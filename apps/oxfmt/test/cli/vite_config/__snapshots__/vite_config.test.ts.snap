@@ -77,15 +77,17 @@ Finished in <variable>ms on 1 files using 1 threads.
 --------------------"
 `;
 
-exports[`vite_config > skip: auto-discovered vite.config.ts with function export uses defaults 1`] = `
+exports[`vite_config > function export: reads fmt field from function config 1`] = `
 "--------------------
 arguments: --check test.ts
 working directory: vite_config/fixtures/skip_fn_export
-exit code: 0
+exit code: 1
 --- STDOUT ---------
 Checking formatting...
 
-All matched files use the correct format.
+test.ts (<variable>ms)
+
+Format issues found in above 1 files. Run without `--check` to fix.
 Finished in <variable>ms on 1 files using 1 threads.
 --- STDERR ---------
 

@@ -48,7 +48,7 @@ describe("vite_config", () => {
     expect(snapshot).toMatchSnapshot();
   });
 
-  it("skip: auto-discovered vite.config.ts with function export uses defaults", async () => {
+  it("function export: reads fmt field from function config", async () => {
     const cwd = join(fixturesDir, "skip_fn_export");
     const snapshot = await runAndSnapshot(cwd, [["--check", "test.ts"]]);
     expect(snapshot).toMatchSnapshot();
