@@ -14,6 +14,21 @@ const isObject = (v: unknown) => typeof v === "object" && v !== null && !Array.i
 const VITE_CONFIG_NAME = "vite.config.ts";
 const VITE_OXLINT_CONFIG_FIELD = "lint";
 
+const DEFAULT_VITE_CONFIG_ENV = {
+  command: "serve",
+  mode: "development",
+  isSsrBuild: false,
+  isPreview: false,
+} as const;
+
+async function resolveViteConfigExport(config: unknown): Promise<unknown> {
+  if (typeof config === "function") {
+    return await config(DEFAULT_VITE_CONFIG_ENV);
+  }
+
+  return await config;
+}
+
 type LoadJsConfigsResult =
   | { Success: JsConfigResult[] }
   | { Failures: { path: string; error: string }[] }
@@ -108,16 +123,16 @@ export async function loadJsConfigs(paths: string[]): Promise<string> {
           throw new Error(`Configuration file has no default export.`);
         }
 
-        // Vite config: extract `.lint` field, skip `defineConfig()` validation
+        // Vite config: extract `.lint` field
         if (pathBasename(path) === VITE_CONFIG_NAME) {
-          // NOTE: Vite configs may export a function via `defineConfig(() => ({ ... }))`,
-          // but we don't know the arguments to call the function.
-          // Treat non-object exports as "no config" and skip.
-          if (!isObject(config)) {
+          const resolvedConfig = await resolveViteConfigExport(config);
+
+          // If resolved config is non-object, treat as "no config" and skip.
+          if (!isObject(resolvedConfig)) {
             return { path, config: null };
           }
 
-          const lintConfig = (config as Record<string, unknown>)[VITE_OXLINT_CONFIG_FIELD];
+          const lintConfig = (resolvedConfig as Record<string, unknown>)[VITE_OXLINT_CONFIG_FIELD];
           // NOTE: return `null` if `.lint` is missing which signals "skip" this
           if (lintConfig === undefined) {
             return { path, config: null };

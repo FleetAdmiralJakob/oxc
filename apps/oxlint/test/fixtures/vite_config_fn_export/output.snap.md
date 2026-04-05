@@ -1,16 +1,16 @@
 # Exit code
-0
+1
 
 # stdout
 ```
-  ! eslint(no-debugger): `debugger` statement is not allowed
+  x eslint(no-debugger): `debugger` statement is not allowed
    ,-[files/test.js:1:1]
  1 | debugger;
    : ^^^^^^^^^
    `----
   help: Remove the debugger statement
 
-Found 1 warning and 0 errors.
+Found 0 warnings and 1 error.
 Finished in Xms on 1 file with 93 rules using X threads.
 ```
 

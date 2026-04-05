@@ -1,5 +1,10 @@
-const defineConfig = (config: unknown) => config;
+const defineConfig = <T>(config: T) => config;
 
-export default defineConfig(() => ({
+export default defineConfig(async ({ command }: { command: string }) => ({
   plugins: [],
+  lint: {
+    rules: {
+      "no-debugger": command === "build" ? "warn" : "error",
+    },
+  },
 }));

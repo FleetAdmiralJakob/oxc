@@ -6,6 +6,21 @@ const isObject = (v: unknown) => typeof v === "object" && v !== null && !Array.i
 const VITE_CONFIG_NAME = "vite.config.ts";
 const VITE_OXFMT_CONFIG_FIELD = "fmt";
 
+const DEFAULT_VITE_CONFIG_ENV = {
+  command: "serve",
+  mode: "development",
+  isSsrBuild: false,
+  isPreview: false,
+} as const;
+
+async function resolveViteConfigExport(config: unknown): Promise<unknown> {
+  if (typeof config === "function") {
+    return await config(DEFAULT_VITE_CONFIG_ENV);
+  }
+
+  return await config;
+}
+
 /**
  * Load a JavaScript/TypeScript config file.
  *
@@ -29,12 +44,12 @@ export async function loadJsConfig(path: string): Promise<object | null> {
 
   // Vite config: extract `.fmt` field
   if (pathBasename(path) === VITE_CONFIG_NAME) {
-    // NOTE: Vite configs may export a function via `defineConfig(() => ({ ... }))`,
-    // but we don't know the arguments to call the function.
-    // Treat non-object exports as "no config" and skip.
-    if (!isObject(config)) return null;
+    const resolvedConfig = await resolveViteConfigExport(config);
 
-    const fmtConfig = (config as Record<string, unknown>)[VITE_OXFMT_CONFIG_FIELD];
+    // If resolved config is non-object, treat as "no config" and skip.
+    if (!isObject(resolvedConfig)) return null;
+
+    const fmtConfig = (resolvedConfig as Record<string, unknown>)[VITE_OXFMT_CONFIG_FIELD];
     // NOTE: return `null` if missing (signals "skip" to Rust side)
     if (fmtConfig === undefined) return null;
 
